@@ -1904,7 +1904,7 @@ async function api(path,body,token=session){
      method:body?'POST':'GET',credentials:'omit',cache:'no-store',
      referrerPolicy:location.origin===direct?'strict-origin':'no-referrer',
      mode:'cors',redirect:'error',signal:controller.signal,
-     headers:{Accept:'application/json','X-Diary-Access':token,...(body?{'Content-Type':'application/json'}:{})},
+     headers:{Accept:'application/json','X-Diary-Access':token,...(local?{'X-Diary-Client':'direct'}:{}),...(body?{'Content-Type':'application/json'}:{})},
      body:body?JSON.stringify(body):undefined
    })
    if(token===session&&(r.status===401||(r.ok&&path==='logout'))){
