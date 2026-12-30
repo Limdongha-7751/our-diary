@@ -92,7 +92,7 @@ export function guide(step, role, {sheet,icon,quiet,name}) {
   }
   function install() {
     draw(`<div class="tour-home"><img src="./icon192.png" width="82" height="82" alt="곰과 햄스터가 그려진 앱 아이콘"><strong>365일 약속</strong></div>
-      <p>홈 화면에 추가하면 이 아이콘으로 다이어리를 바로 열 수 있어요.</p>
+      <p>홈 화면에 추가하면 아이콘으로 바로 열려요. 처음에 연결 화면이 보이면 받은 링크나 코드를 넣어 주세요. 연결은 1년(365일) 동안 유지돼요.</p>
       <div class="tour-card"><b>iPhone · Safari</b><p>공유 메뉴에서 ‘홈 화면에 추가’를 선택해요.</p><b>Android · Chrome</b><p>오른쪽 위 메뉴에서 ‘홈 화면에 추가’ 또는 ‘앱 설치’를 눌러요.</p></div>
       <button type="button" class="tour-wide" data-go="install">홈 화면에 추가하기 ${icon('right',18)}</button>`)
   }

@@ -21,13 +21,17 @@
 <main id="login"><section class="paper">
  <img width="112" height="112" src="./icon192.png" alt="" style="border-radius:28px;box-shadow:0 3px #ecc9b9;margin:14px auto">
  <div class="edition">✦ &nbsp; 2 0 2 7 &nbsp; ✦</div><h1>우리의 365일 약속</h1>
- <p id="problem" role="status">다이어리를 열고 있어요…</p>
- <form id="entry" hidden autocomplete="off">
-  <label>전용 링크<input type="password" name="direct" required autocomplete="off" placeholder="내 링크를 여기에 붙여 넣어요" autocapitalize="off" spellcheck="false"></label>
+ <p id="problem" role="status" aria-live="polite">다이어리를 준비하고 있어요…</p>
+ <div id="progress" hidden aria-hidden="true"></div>
+ <form id="entry" hidden autocomplete="off" novalidate>
+  <label>전용 링크 또는 연결 코드<input type="password" name="direct" autocomplete="off" placeholder="여기에 붙여 넣어 주세요" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="problem"></label>
   <button class="primary">다이어리 열기 ♥</button>
-  <p style="font-size:14px;margin:23px 0 0">개인 기기에서만 열어 주세요.<br>연결은 30일 동안 유지돼요.</p>
+  <p style="font-size:14px;margin:20px 0 0">내 기기에서 1년(365일) 동안 연결돼요.</p>
+  <details class="link-help"><summary>링크가 열리지 않나요?</summary><p>앱을 열면 주소창에서 연결 코드가 지워져요. 처음 받은 전용 링크 전체 또는 접속 파일의 ‘연결 코드 복사’를 이용하세요.</p><p>개인 기기에서 일반 창으로 열어 주세요. 시크릿 창을 닫거나 사이트 데이터를 삭제하면 다시 연결해야 해요.</p></details>
  </form>
  <button id="retry" hidden>다시 연결하기</button>
+ <a id="reload" href="./">화면 새로 불러오기</a>
+ <noscript>다이어리를 열려면 자바스크립트를 켜 주세요.</noscript>
 </section></main>
 </body>
 </html>

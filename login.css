@@ -28,4 +28,16 @@ h1,h2,h3{font-family:Jua,sans-serif;font-weight:400;line-height:1.25}
 #entry .primary{margin-top:23px}
 #login #problem{color:var(--rose);margin:18px 0 0}#problem:empty{display:none}
 #retry,#switch{min-height:44px;padding:12px;color:var(--rose);text-decoration:underline}
+#login #progress{width:100%;height:5px;overflow:hidden;border-radius:8px;background:#ffe3e8;margin-top:18px}
+#progress:before{content:'';display:block;height:100%;width:48%;border-radius:inherit;background:#e77895;animation:moving 1.1s ease-in-out infinite alternate}
+@keyframes moving{from{transform:translateX(0)}to{transform:translateX(108%)}}
+#login #entry{margin-top:15px}
+#login #entry .primary{margin-top:14px}
+#login #privateLink{margin-bottom:12px}
+#login #signin:not([hidden]){background:#fff8f5;box-shadow:none;font-size:16px}
+#login #reload{font-size:14px;display:inline-block;padding:12px;margin-top:6px}
+.link-help{margin:5px auto -9px;text-align:left}
+.link-help summary{text-align:center;color:#a23554;padding:10px 0;cursor:pointer;font-weight:bold;font-size:14px}
+#login .link-help p{font-size:14px;margin:5px 0 10px}
+@media(max-height:660px){#login{padding:18px 12px}#login>.paper{padding:16px 23px 22px}#login>.paper>img{width:78px;height:78px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}

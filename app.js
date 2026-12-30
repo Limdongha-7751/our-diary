@@ -20,7 +20,7 @@ const navItems=[['home','calendar','달력'],['garden','sprout','약속 정원']
 const button=(key,ico,label)=>`<button type="button" data-go="${key}" aria-label="${label}">${icon(ico,23)}</button>`
 const tile=(key,ico,label,suffix='')=>`<button class="tile" data-go="${key}">${icon(ico)}<span>${label}</span><small>${suffix}</small>${icon('right',16)}</button>`
 const sub=(key,label)=>`<button class="sub" data-go="${key}">${label}</button>`
-export function start(state,api,getInstall){
+export function start(state,api,getInstall,{remembered=true}={}){
  let page='home',month=monthAt(state.today),motion=matchMedia('(prefers-reduced-motion: reduce)'),reduce=motion.matches
  let online=true,save=null,unsent=null,queueBusy=false,active=null,timer,toastTimer,sse,loggingOut=false,refreshing=false,needsRefresh=false,lastFocus,kind='',newDay='',version=0
  const name=str=>String(str).replace(/__(DF|SF|D|S|DN|SN)__/g,(_,k)=>esc(state.profile[({DF:'fullD',SF:'fullS',D:'d',S:'s',DN:'nickD',SN:'nickS'})[k]]))
@@ -165,7 +165,8 @@ export function start(state,api,getInstall){
    sheet('달력의 표시',`<div class="inset legend">${[['heart','약속을 지킨 날'],['chick','읽씹'],['clock','늦잠'],['ticket','거짓말 또는 말 바꾸기']].map(([i,s])=>`<p>${icon(i)}${s}</p>`).join('')}<p><i class="open-dot"></i>미기록</p><p><i class="open-dot draft"></i>작성 중</p><hr><p>신뢰도는 약속을 모두 지키고 마감한 날짜의 수예요. 하루에 한 송이씩, 정원에도 같은 수의 꽃이 피어요.</p></div>`,'legend')
  }
  function more(){
-   sheet('더보기',`<div class="rows"><div class="profile">${icon('bow',32)}<div><h3>${state.role==='d'?'__D__':'__S__'}</h3><p>${state.role==='d'?'약속 기록과 소환 응답':'약속 기록과 칭찬, 정산과 소환'}</p></div></div>
+   const connection=!remembered?'<p>이번 창에서만 연결돼요.</p>':state.linked&&state.deviceExpires?`<p>기기 연결 · ${formatTime(state.deviceExpires)}까지</p>`:''
+   sheet('더보기',`<div class="rows"><div class="profile">${icon('bow',32)}<div><h3>${state.role==='d'?'__D__':'__S__'}</h3><p>${state.role==='d'?'약속 기록과 소환 응답':'약속 기록과 칭찬, 정산과 소환'}</p>${connection}</div></div>
    ${tile('help/0','book','사용법 미리보기') }
    ${tile('tickets','ticket','소환권 지갑')}${tile('fine','chick','정산 내역')}${tile('milestones','star','우리의 기념일')}${state.today>=last?tile('year','flower','우리의 2027년'):''}
    ${tile('history','history','소식과 변경 이력')}${tile('letter','mail','첫 편지 다시 읽기')}
@@ -199,7 +200,7 @@ export function start(state,api,getInstall){
  function install(){
    const event=getInstall()
    if(event){event.prompt().catch(()=>{});return}
-   sheet('홈 화면에 추가','<div class="inset account"><p>카카오톡 안에서 열었다면 먼저 전용 링크를 복사하고 휴대폰의 기본 브라우저에서 열어 주세요.</p><h3>iPhone · Safari</h3><p>공유 버튼을 누르고 ‘홈 화면에 추가’를 선택한 다음 추가를 눌러 주세요.</p><h3>Android · Chrome</h3><p>오른쪽 위 메뉴에서 ‘홈 화면에 추가’ 또는 ‘앱 설치’를 눌러 주세요.</p><p>처음 아이콘으로 열 때 연결 화면이 보이면 본인의 전용 링크를 한 번 붙여 넣어 주세요. 기기 연결은 30일 동안 유지돼요.</p></div>','install')
+   sheet('홈 화면에 추가','<div class="inset account"><p>카카오톡 안에서 열었다면 처음 받은 링크를 복사하고 휴대폰의 기본 브라우저에서 열어 주세요.</p><h3>iPhone · Safari</h3><p>공유 버튼을 누르고 ‘홈 화면에 추가’를 선택한 다음 추가를 눌러 주세요.</p><h3>Android · Chrome</h3><p>오른쪽 위 메뉴에서 ‘홈 화면에 추가’ 또는 ‘앱 설치’를 눌러 주세요.</p><p>처음 아이콘으로 열 때 연결 화면이 보이면 전용 링크나 연결 코드를 붙여 넣어 주세요. 기기 연결은 1년(365일) 동안 유지돼요.</p></div>','install')
  }
  async function logout(){
    if(unsent||save)return toast('저장 대기 중이에요. 연결을 확인해 주세요.')
@@ -421,4 +422,5 @@ export function start(state,api,getInstall){
  window.onbeforeunload=e=>{if(unsent||save){e.preventDefault();e.returnValue=true}}
  setInterval(()=>{if(!document.hidden&&(!online||sse.readyState!==1||unsent))sync()},6500)
  paint();connect();events()
+ if(!remembered)toast('기기 저장이 차단돼서 다음에 전용 링크로 다시 열어 주세요.')
 }
