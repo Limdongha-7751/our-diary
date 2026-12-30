@@ -5,11 +5,19 @@ const $=s=>document.querySelector(s)
 const base=new URL('./',location.href)
 const key=/^[A-Za-z0-9_-]{43}$/
 const deviceKey=/^device\.[A-Za-z0-9_-]{43}$/
+const shortCode=/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$/
 const entry=$('#entry'),problem=$('#problem'),retry=$('#retry'),field=entry.elements.namedItem('direct')
 const progress=$('#progress'),reload=$('#reload')
-const incomplete='처음 받은 전용 링크 전체나 연결 코드를 붙여 넣어 주세요.'
-const bare='이 주소에는 연결 코드가 없어요. 접속 파일에서 내 링크나 코드를 다시 복사해 주세요.'
+const incomplete='12자리 연결번호를 입력하거나 처음 받은 전용 링크를 붙여 넣어 주세요.'
+const bare='공통 주소를 붙여 넣었어요. PC에서 ‘휴대폰 연결번호 받기’를 눌러 12자리를 입력해 주세요.'
+const welcome='PC에서 받은 12자리를 입력하거나 전용 링크를 붙여 넣어 주세요.'
+const reveal=$('#reveal')
 let pending='',session='',starting=false,deferred,loadAttempt=0
+function transfer(raw){
+ const compact=raw.replace(/^#?(?:join-)?/i,'').replace(/-/g,'').toUpperCase()
+ if(!shortCode.test(compact))return null
+ return {token:'pair.'+compact}
+}
 function parse(raw){
  let value=String(raw).replace(/[\s\u200b-\u200f\u2060\ufeff]/g,'')
  if(value.length>1024)return {error:incomplete}
@@ -17,15 +25,18 @@ function parse(raw){
  value=value.replace(/[\s\u200b-\u200f\u2060\ufeff]/g,'').replace(/^[<("'「“‘]+/,'').replace(/[>)"'」”’.,。]+$/,'')
  if(key.test(value))return {token:value}
  if(value.startsWith('#')&&key.test(value.slice(1)))return {token:value.slice(1)}
+ const temporary=transfer(value)
+ if(temporary)return temporary
  let url
  try{url=new URL(value)}catch{return {error:incomplete}}
  if(url.username||url.password)return {error:incomplete}
  const path=url.pathname.replace(/\/(?:index\.html)?$/,'')
  if(!((url.origin===direct&&path==='/open')||(url.origin==='https://limdongha-7751.github.io'&&path==='/our-diary')))return {error:incomplete}
  const token=url.hash.slice(1)
- return key.test(token)?{token}:{error:token?incomplete:bare}
+ return key.test(token)?{token}:transfer(token)||{error:token?incomplete:bare}
 }
-const initial=location.hash?parse(location.hash):{}
+const issuing=location.origin===direct&&location.hash.startsWith('#pair:')
+const initial=issuing?{token:location.hash.slice(6)}:location.hash?parse(location.hash):{}
 if(location.hash||location.search)history.replaceState(null,'',location.pathname)
 pending=initial.token||''
 if(window!==window.top){problem.textContent='휴대폰의 기본 브라우저에서 열어 주세요.';throw Error('Top-level window required')}
@@ -92,11 +103,69 @@ function unlock(msg,again=false){
  retry.hidden=!again
  reload.hidden=!again
  field.removeAttribute('aria-invalid')
+ if(msg===bare)entry.querySelector('details').open=true
 }
 function busy(msg){
  problem.textContent=msg
  progress.hidden=false
  entry.hidden=retry.hidden=reload.hidden=true
+}
+// This separate screen is reached only from the owner's offline card. It never
+// signs this browser into a different role or persists the original credential.
+async function showTransfer(){
+ const panel=$('#pair-panel'),number=$('#pair-number'),remaining=$('#pair-time')
+ const copy=$('#copy-pair'),hide=$('#pair-hide'),notice=$('#pair-notice'),hint=$('#pair-hint')
+ busy('휴대폰 연결번호를 만들고 있어요…')
+ const master=pending
+ pending=''
+ initial.token=''
+ let result
+ try{
+   if(!key.test(master))throw Error()
+   result=await api('pair-code',{},master)
+   if(!shortCode.test(result.code)||!Number.isSafeInteger(result.expires))throw Error()
+ }catch{
+   progress.hidden=true
+   problem.textContent='연결번호를 받지 못했어요. PC의 접속 파일에서 다시 눌러 주세요.'
+   return
+ }
+ progress.hidden=true
+ panel.hidden=false
+ problem.textContent='휴대폰 연결번호'
+ const grouped=result.code.match(/.{4}/g).join(' ')
+ let hidden=false,timer
+ const deadline=Math.min(result.expires,Date.now()+600000)
+ function finish(){
+   clearInterval(timer)
+   number.textContent=''
+   remaining.textContent=''
+   notice.textContent=''
+   result.code=''
+   copy.hidden=hide.hidden=$('#pair-value').hidden=true
+   problem.textContent='연결번호가 만료됐어요.'
+   hint.textContent='PC의 접속 파일에서 ‘휴대폰 연결번호 받기’를 다시 눌러 주세요.'
+ }
+ function tick(){
+   const seconds=Math.ceil((deadline-Date.now())/1000)
+   if(seconds<=0)return finish()
+   remaining.textContent='한 번만 사용 · '+Math.floor(seconds/60)+'분 '+String(seconds%60).padStart(2,'0')+'초 남음'
+ }
+ function draw(){
+   number.textContent=hidden?'•••• •••• ••••':grouped
+   hide.textContent=hidden?'번호 보기':'번호 숨기기'
+ }
+ hide.onclick=()=>{hidden=!hidden;draw()}
+ copy.onclick=async()=>{
+   if(!result.code||Date.now()>=deadline)return finish()
+   try{
+     await navigator.clipboard.writeText(base.href+'#join-'+grouped.replaceAll(' ','-'))
+     notice.textContent='일회용 링크를 복사했어요. 본인 기기에서만 여세요.'
+   }catch{notice.textContent='복사할 수 없어요. 위 12자리를 휴대폰에 직접 입력해 주세요.'}
+ }
+ window.addEventListener('pagehide',finish,{once:true})
+ draw()
+ timer=setInterval(tick,1000)
+ tick()
 }
 async function loadUI(){
  const suffix=loadAttempt?'?retry='+loadAttempt:''
@@ -123,7 +192,11 @@ async function enter(){
  try{
    if(pending){
      stage='device'
-     busy('전용 링크를 확인하고 있어요…')
+     busy(pending.startsWith('pair.')?'휴대폰 연결번호를 확인하고 있어요…':'전용 링크를 확인하고 있어요…')
+     if(pending.startsWith('pair.')&&location.origin!==direct){
+       location.replace(direct+'/open/#join-'+pending.slice(5))
+       return
+     }
      const grant=await api('device',{},pending)
      if(!deviceKey.test(grant.session))throw Error('Invalid session')
      pending=''
@@ -135,7 +208,7 @@ async function enter(){
      // Only the server knows the updated expiration of existing device sessions.
      if(deviceKey.test(cached?.session))session=cached.session
    }
-   if(!session)return unlock('처음 받은 링크나 코드를 붙여 넣어 주세요.')
+   if(!session)return unlock(welcome)
    stage='state'
    busy('둘만의 기록을 불러오고 있어요…')
    const state=await api('state')
@@ -156,8 +229,10 @@ async function enter(){
      return
    }
    if(e.status===401||e.status===403){
+     const pairing=pending.startsWith('pair.')
      pending=''
      session=''
+     if(pairing)return unlock('번호가 다르거나 사용 기간이 끝났어요. PC에서 새 번호를 받아 주세요.')
      return unlock(e.status===403?'기본 브라우저의 일반 창에서 처음 받은 전용 링크를 열어 주세요.':stage==='device'?'유효한 링크나 코드가 아니에요. 내 전용 링크를 다시 복사해 주세요.':'기기 연결이 끝났어요. 전용 링크나 코드를 다시 넣어 주세요.')
    }
    unlock(stage==='assets'?'달력 화면을 불러오지 못했어요. 다시 연결하거나 화면을 새로 불러와 주세요.':stage==='state'?'기록을 불러오지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.':'서버 응답이 늦어지고 있어요. 인터넷을 확인하고 다시 연결해 주세요.',true)
@@ -176,15 +251,34 @@ function submit(e){
  }
  pending=result.token
  field.value=''
+ setReveal(false)
  session=''
  enter()
 }
 entry.addEventListener('submit',submit)
 entry.querySelector('.primary').addEventListener('click',submit)
+function setReveal(active){
+ field.type=active?'text':'password'
+ reveal.setAttribute('aria-pressed',String(active))
+ reveal.textContent=active?'숨기기':'보기'
+}
+reveal.addEventListener('click',()=>setReveal(field.type==='password'))
+document.addEventListener('visibilitychange',()=>{if(document.hidden)setReveal(false)})
 field.addEventListener('input',()=>{
  field.removeAttribute('aria-invalid')
- if(field.value){retry.hidden=reload.hidden=true;problem.textContent=parse(field.value).token?'입력했어요. 아래 버튼을 눌러 주세요.':'링크나 코드 전체가 필요해요.'}
+ if(!field.value){problem.textContent=welcome;return}
+ retry.hidden=reload.hidden=true
+ const result=parse(field.value)
+ const part=field.value.replace(/[\s-]/g,'')
+ if(result.token)problem.textContent='입력했어요. 아래 버튼을 눌러 주세요.'
+ else if(result.error===bare)problem.textContent=bare
+ else if(/^[a-zA-Z0-9]{1,11}$/.test(part))problem.textContent='휴대폰 연결번호 · '+part.length+' / 12'
+ else problem.textContent=incomplete
 })
 retry.addEventListener('click',()=>enter())
-if(initial.error)unlock(initial.error)
-else enter()
+if(issuing)showTransfer()
+else{
+ initial.token=''
+ if(initial.error)unlock(initial.error)
+ else enter()
+}
