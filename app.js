@@ -24,6 +24,30 @@ export function start(state,api,getInstall,{remembered=true}={}){
  let page='home',month=monthAt(state.today),motion=matchMedia('(prefers-reduced-motion: reduce)'),reduce=motion.matches
  let online=true,save=null,unsent=null,queueBusy=false,active=null,timer,toastTimer,sse,loggingOut=false,refreshing=false,needsRefresh=false,lastFocus,kind='',newDay='',version=0
  const name=str=>String(str).replace(/__(DF|SF|D|S|DN|SN)__/g,(_,k)=>esc(state.profile[({DF:'fullD',SF:'fullS',D:'d',S:'s',DN:'nickD',SN:'nickS'})[k]]))
+ function roleFace(){
+   const bear=state.role==='d'
+   return `<svg class="role-face" viewBox="0 0 40 38" aria-hidden="true" stroke="#744637" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9">
+     <g fill="${bear?'#d59b69':'#fff3d8'}">
+       <circle cx="8" cy="11" r="6"/><circle cx="32" cy="11" r="6"/>
+       <path fill="#ffaf9e" stroke="none" d="M5 11a3 3 0 1 1 6 0a3 3 0 1 1-6 0m24 0a3 3 0 1 1 6 0a3 3 0 1 1-6 0"/>
+       <path d="M3 22C3 12 10 6 20 6s17 6 17 16S28 34 20 34 3 32 3 22Z"/>
+     </g>
+     <ellipse cx="20" cy="25" rx="7" ry="5.5" fill="#fff1d9" stroke="none"/>
+     <path d="M13 19v1m14-1v1" stroke-width="3.4"/>
+     <path d="m18 22 2 1.7 2-1.7z" fill="#744637" stroke-width="1.4"/>
+     <path d="M17 25q1 2 3-1 2 3 3 1" fill="none" stroke-width="1.5"/>
+     <path d="M8 24h3m18 0h3" stroke="#f69788" stroke-width="3.3"/>
+     ${bear?'<path d="M10 33q10 3 20 0" fill="none" stroke="#e28453" stroke-width="3"/>':'<path d="M27 6c-7-8-11 4-5 5l5-1c8 7 13-5 4-4z" fill="#ff89ab"/><circle cx="27" cy="8" r="2.7" fill="#ffc5d6"/>'}
+   </svg>`
+ }
+ function identity(interactive=false){
+   const person=state.role==='d'?'__D__':'__S__'
+   const label=`접속 중 · <b>${person}</b>`
+   const style=`role-badge role-${state.role}`
+   return interactive
+     ? `<button type="button" class="${style}" data-go="identity" data-active-role="${state.role}" aria-label="접속 중 · ${person}, 더보기 열기" aria-haspopup="dialog">${roleFace()}<span>${label}</span>${icon('right',13)}</button>`
+     : `<span class="${style}">${roleFace()}<span>${label}</span></span>`
+ }
  document.body.innerHTML=`<aside id="network" hidden role="status"></aside><div id="compact" hidden></div>
  <main id="app"></main>
  <nav id="dock" aria-label="주 메뉴">${navItems.map(([key,i,label])=>`<button data-go="${key}">${icon(i,25)}${label}</button>`).join('')}</nav>
@@ -41,7 +65,10 @@ export function start(state,api,getInstall,{remembered=true}={}){
  function sheet(title,html,mode='records'){
    kind=mode
    if(!panel.open)lastFocus=document.activeElement
-   $('#heading').innerHTML=name(title)
+   const daySheet=mode==='records'&&/^\d+월 \d+일 /.test(title)
+   $('#heading').innerHTML=daySheet?name(title).replace(' · 오늘','<small class="today-tag">오늘</small>'):name(title)
+   panel.querySelector('.day-account')?.remove()
+   if(daySheet)$('#heading').insertAdjacentHTML('afterend',name(`<div class="day-account">${identity()}</div>`))
    const box=$('#contents');box.innerHTML=name(html);box.scrollTop=0
    if(!panel.open)panel.showModal()
    panel.scrollTop=0
@@ -60,7 +87,7 @@ export function start(state,api,getInstall,{remembered=true}={}){
  function header(){
    const ds=Math.round((Date.parse(state.today)-Date.parse(first))/86400000)
    const count=ds<0?'D−'+(-ds):ds>364?'2027년의 기록':'D+'+(ds+1)
-   return `<header class="mast"><div><h1><span>__S__와 __D__의</span> <em>365일</em> 약속</h1></div><div class="mast-side"><span>${count}</span><button class="help-open" aria-label="사용법 미리보기" data-go="help/0">?</button>${button('history','bell','소식과 변경 이력')}</div></header>`
+   return `<header class="mast"><div><h1><span>__S__와 __D__의</span> <em>365일</em> 약속</h1></div><div class="mast-tools"><div class="mast-side"><span>${count}</span><button class="help-open" aria-label="사용법 미리보기" data-go="help/0">?</button>${button('history','bell','소식과 변경 이력')}</div><div class="role-anchor">${identity(true)}</div></div></header>`
  }
  function hero(){
    const {score,dates,streak,best}=state
@@ -106,7 +133,7 @@ export function start(state,api,getInstall,{remembered=true}={}){
  function paint(){
    app.innerHTML=name(header()+(page==='home'?'<div class="home-cols"><div>'+hero()+'</div><div class="calendar-side">'+calendar()+'</div></div>':orchard()))
    newDay=''
-   const bar=$('#compact');bar.innerHTML=`우리의 신뢰도 ${icon('heart',17)} ${state.score} / 365 <span>연속 ${state.streak}일</span>`
+   const bar=$('#compact');bar.innerHTML=`<div class="compact-trust">신뢰도 ${icon('heart',17)} ${state.score} / 365</div><span>연속 ${state.streak}일</span>`
    $('#dock').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===page?'page':'false'))
    const rows=$('.grid-days')
    if(rows){
@@ -117,7 +144,14 @@ export function start(state,api,getInstall,{remembered=true}={}){
    }
    window.onscroll()
  }
- window.onscroll=()=>{if(loggingOut)return;const item=$('.trust');$('#compact').hidden=!item||item.getBoundingClientRect().bottom>10}
+ window.onscroll=()=>{
+   if(loggingOut)return
+   const anchor=$('.role-anchor'),badge=$('[data-active-role]'),bar=$('#compact')
+   const pinned=anchor.getBoundingClientRect().top<0
+   if(pinned&&badge.parentNode!==bar)bar.prepend(badge)
+   if(!pinned&&badge.parentNode!==anchor)anchor.append(badge)
+   bar.hidden=!pinned
+ }
  function move(n){month=Math.max(1,Math.min(n,12));paint()}
  function navigate(p){close();page=p;paint();window.scrollTo(0,0)}
  function pickMonth(bed=false){
@@ -166,7 +200,7 @@ export function start(state,api,getInstall,{remembered=true}={}){
  }
  function more(){
    const connection=!remembered?'<p>이번 창에서만 연결돼요.</p>':state.linked&&state.deviceExpires?`<p>기기 연결 · ${formatTime(state.deviceExpires)}까지</p>`:''
-   sheet('더보기',`<div class="rows"><div class="profile">${icon('bow',32)}<div><h3>${state.role==='d'?'__D__':'__S__'}</h3><p>${state.role==='d'?'약속 기록과 소환 응답':'약속 기록과 칭찬, 정산과 소환'}</p>${connection}</div></div>
+   sheet('더보기',`<div class="rows"><div class="profile role-${state.role}">${roleFace()}<div><h3>${state.role==='d'?'__D__':'__S__'}</h3><p>${state.role==='d'?'약속 기록과 소환 응답':'약속 기록과 칭찬, 정산과 소환'}</p>${connection}</div></div>
    ${tile('help/0','book','사용법 미리보기') }
    ${tile('tickets','ticket','소환권 지갑')}${tile('fine','chick','정산 내역')}${tile('milestones','star','우리의 기념일')}${state.today>=last?tile('year','flower','우리의 2027년'):''}
    ${tile('history','history','소식과 변경 이력')}${tile('letter','mail','첫 편지 다시 읽기')}
@@ -239,7 +273,7 @@ export function start(state,api,getInstall,{remembered=true}={}){
     case 'praise':return records.praise()
     case 'history':return history()
     case 'today':move(monthAt(state.today));if(state.today<first||state.today>last)toast('2027년의 달력을 보여 드려요.');return
-    case 'more':return more()
+    case 'identity':case 'more':return more()
     case 'motion':reduce=!reduce;setMotion();more();paint();if(motion.matches)toast('기기의 동작 줄이기가 켜져 있어요.');return
     case 'password':return password()
     case 'partner':return partner()
@@ -272,7 +306,7 @@ export function start(state,api,getInstall,{remembered=true}={}){
    const {type,day,ref}=event,quiet=replayOptions()
    const skip=sub('skip','건너뛰기')
    let s='',duration=0
-   if(type==='letter')s=`<article class="letter"><div class="seal" aria-hidden="true"><svg width="95" height="81" viewBox="0 0 100 83" stroke-width="2" stroke-linejoin="round" stroke="#9a5a50"><rect x="8" y="25" width="84" height="51" rx="6" fill="#fcacb4"/><path class="flap" d="M8 26 46 3Q50 0 54 3L92 26Z" fill="#ffc6c5"/><g class="slip"><rect x="18" y="16" width="64" height="49" rx="3" fill="#fff7df"/><path stroke="#e99d97" d="M29 26h42M29 33h35"/></g><path fill="#ffe2d6" d="M8 28 50 54 92 28V73Q92 76 86 76H14Q8 76 8 71Z"/><path fill="#ffcbc7" d="M10 74 50 45 90 74Z"/><path fill="#ff7f98" d="M50 65C24 47 45 40 50 50 55 40 76 47 50 65Z"/></svg></div><button class="pass" data-go="skip">건너뛰기</button><p>${esc(state.profile.letter)}</p><button class="primary" data-go="skip">우리의 약속 시작하기 ♥</button></article>`
+   if(type==='letter')s=`<article class="letter"><div class="seal" aria-hidden="true"><svg width="95" height="81" viewBox="0 0 100 83" stroke-width="2" stroke-linejoin="round" stroke="#9a5a50"><rect x="8" y="25" width="84" height="51" rx="6" fill="#fcacb4"/><path class="flap" d="M8 26 46 3Q50 0 54 3L92 26Z" fill="#ffc6c5"/><g class="slip"><rect x="18" y="16" width="64" height="49" rx="3" fill="#fff7df"/><path stroke="#e99d97" d="M29 26h42M29 33h35"/></g><path fill="#ffe2d6" d="M8 28 50 54 92 28V73Q92 76 86 76H14Q8 76 8 71Z"/><path fill="#ffcbc7" d="M10 74 50 45 90 74Z"/><path fill="#ff7f98" d="M50 65C24 47 45 40 50 50 55 40 76 47 50 65Z"/></svg></div><button class="pass" data-go="skip">건너뛰기</button>${identity()}<p>${esc(state.profile.letter)}</p><button class="primary" data-go="skip">우리의 약속 시작하기 ♥</button></article>`
    if(type==='hug'){
      const p=state.praises.find(x=>x.id===ref)
      if(!p)return finish()

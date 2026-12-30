@@ -3,6 +3,12 @@ const endpoint='https://our-365-promise.ldh7751.chatgpt.site/api/'
 const direct=new URL(endpoint).origin
 const $=s=>document.querySelector(s)
 const base=new URL('./',location.href)
+const paths={d:'/open/bear/',s:'/open/bow/'}
+const local=location.origin===direct
+const pathRole=path=>path===paths.d?'d':path===paths.s?'s':''
+const fixedRole=local?pathRole(base.pathname):''
+const storageName='diary-365-device-'+(local?'/open/':base.pathname)
+let activeRole=fixedRole||(!local&&!location.hash&&['d','s'].includes(history.state?.role)?history.state.role:'')
 const key=/^[A-Za-z0-9_-]{43}$/
 const deviceKey=/^device\.[A-Za-z0-9_-]{43}$/
 const shortCode=/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$/
@@ -31,9 +37,10 @@ function parse(raw){
  try{url=new URL(value)}catch{return {error:incomplete}}
  if(url.username||url.password)return {error:incomplete}
  const path=url.pathname.replace(/\/(?:index\.html)?$/,'')
- if(!((url.origin===direct&&path==='/open')||(url.origin==='https://limdongha-7751.github.io'&&path==='/our-diary')))return {error:incomplete}
+ const role=url.origin===direct?pathRole(path+'/'):''
+ if(!((url.origin===direct&&(path==='/open'||role))||(url.origin==='https://limdongha-7751.github.io'&&path==='/our-diary')))return {error:incomplete}
  const token=url.hash.slice(1)
- return key.test(token)?{token}:transfer(token)||{error:token?incomplete:bare}
+ return key.test(token)?{token,role}:transfer(token)||{error:token?incomplete:bare}
 }
 const issuing=location.origin===direct&&location.hash.startsWith('#pair:')
 const initial=issuing?{token:location.hash.slice(6)}:location.hash?parse(location.hash):{}
@@ -43,9 +50,24 @@ if(window!==window.top){problem.textContent='휴대폰의 기본 브라우저에
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('hashchange',()=>{if(location.hash)location.reload()})
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
+function register(scope){
+ if('serviceWorker' in navigator)navigator.serviceWorker.register(scope+'sw.js',{scope,updateViaCache:'none'}).catch(()=>{})
+}
+function pinProfile(role){
+ activeRole=role
+ if(!local){history.replaceState({role},'',location.pathname);return}
+ const scope=paths[role]
+ if(scope!==location.pathname){
+   history.replaceState(null,'',scope)
+   $('link[rel="manifest"]').href=scope+'manifest.webmanifest'
+   register(scope)
+ }
+}
+register(base.pathname)
 
-function device(value){
+// A profile path can only restore its own server-issued session. The generic
+// launcher reads the old 'current' entry once, then stores just a role pointer.
+function device(value,role=activeRole,prior=''){
  return new Promise((resolve,reject)=>{
    let db,tx,finished=false
    const finish=(ok,data)=>{
@@ -59,7 +81,7 @@ function device(value){
    }
    const timer=setTimeout(()=>finish(false),1800)
    let req
-   try{req=indexedDB.open('diary-365-device-'+base.pathname,1)}catch{return finish(false)}
+   try{req=indexedDB.open(storageName,1)}catch{return finish(false)}
    req.onupgradeneeded=()=>{if(!finished)req.result.createObjectStore('access');else req.transaction.abort()}
    req.onerror=req.onblocked=()=>finish(false)
    req.onsuccess=()=>{
@@ -68,8 +90,26 @@ function device(value){
      try{
        tx=db.transaction('access',value===undefined?'readonly':'readwrite')
        const store=tx.objectStore('access')
-       const action=value===undefined?store.get('current'):value===null?store.delete('current'):store.put(value,'current')
-       tx.oncomplete=()=>finish(true,action.result)
+       const slot=role?'profile:'+role:'current'
+       let result
+       if(value===undefined){
+         const read=store.get(slot)
+         read.onsuccess=()=>{
+           const row=read.result
+           if(!role&&!row?.session&&['d','s'].includes(row?.role)){
+             const selected=store.get('profile:'+row.role)
+             selected.onsuccess=()=>{result=selected.result}
+           }else result=row
+         }
+       }else if(value===null){
+         // A late logout from another tab must not erase a newer connection.
+         const check=store.get(slot)
+         check.onsuccess=()=>{if(check.result?.session===prior)store.delete(slot)}
+       }else{
+         store.put(value,'profile:'+value.role)
+         if(!fixedRole)store.put({role:value.role},'current')
+       }
+       tx.oncomplete=()=>finish(true,result)
        tx.onabort=tx.onerror=()=>finish(false)
      }catch{finish(false)}
    }
@@ -88,7 +128,7 @@ async function api(path,body,token=session){
    })
    if(token===session&&(r.status===401||(r.ok&&path==='logout'))){
      session=''
-     await device(null).catch(()=>{})
+     await device(null,activeRole,token).catch(()=>{})
    }
    let data
    try{data=await r.json()}catch{if(r.ok)throw Error('Invalid response')}
@@ -198,25 +238,39 @@ async function enter(){
        return
      }
      const grant=await api('device',{},pending)
-     if(!deviceKey.test(grant.session))throw Error('Invalid session')
+     if(!deviceKey.test(grant.session)||!['d','s'].includes(grant.role))throw Error('Invalid session')
      pending=''
+     if(fixedRole&&grant.role!==fixedRole){
+       await api('logout',{},grant.session).catch(()=>{})
+       return unlock('이 주소와 연결 코드의 주인이 달라요. 본인의 전용 링크를 열어 주세요.')
+     }
+     activeRole=grant.role
      session=grant.session
    }
    if(!session){
      busy('이 기기의 연결을 확인하고 있어요…')
      cached=await device().catch(()=>null)
      // Only the server knows the updated expiration of existing device sessions.
-     if(deviceKey.test(cached?.session))session=cached.session
+     if(deviceKey.test(cached?.session)){
+       if(!activeRole&&['d','s'].includes(cached.role))activeRole=cached.role
+       session=cached.session
+     }
    }
    if(!session)return unlock(welcome)
    stage='state'
    busy('둘만의 기록을 불러오고 있어요…')
    const state=await api('state')
    if(!state.linked||!['d','s'].includes(state.role))throw Error('No linked profile')
+   if(activeRole&&state.role!==activeRole){
+     await device(null,activeRole,session).catch(()=>{})
+     session=''
+     return unlock('이 기기의 접속 정보와 다른 계정이에요. 전용 링크를 다시 열어 주세요.')
+   }
+   pinProfile(state.role)
    stage='assets'
    busy('달력과 정원을 준비하고 있어요…')
-   const saving=cached?.session===session&&cached.expires===state.deviceExpires?true:
-     device({session,expires:state.deviceExpires}).then(()=>true,()=>false)
+   const saving=cached?.role===state.role&&cached.session===session&&cached.expires===state.deviceExpires?true:
+     device({role:state.role,session,expires:state.deviceExpires}).then(()=>true,()=>false)
    const [app,saved]=await Promise.all([loadUI(),saving])
    app.start(state,api,()=>deferred,{remembered:saved})
  }catch(e){
@@ -232,6 +286,7 @@ async function enter(){
      const pairing=pending.startsWith('pair.')
      pending=''
      session=''
+     activeRole=fixedRole
      if(pairing)return unlock('번호가 다르거나 사용 기간이 끝났어요. PC에서 새 번호를 받아 주세요.')
      return unlock(e.status===403?'기본 브라우저의 일반 창에서 처음 받은 전용 링크를 열어 주세요.':stage==='device'?'유효한 링크나 코드가 아니에요. 내 전용 링크를 다시 복사해 주세요.':'기기 연결이 끝났어요. 전용 링크나 코드를 다시 넣어 주세요.')
    }
@@ -247,6 +302,10 @@ function submit(e){
    field.setAttribute('aria-invalid','true')
    field.focus()
    field.select()
+   return
+ }
+ if(result.role&&result.role!==fixedRole){
+   location.replace(direct+paths[result.role]+'#'+result.token)
    return
  }
  pending=result.token
