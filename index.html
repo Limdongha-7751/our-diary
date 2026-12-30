@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="./icon180.png">
 <link rel="preload" href="./fonts/Jua-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./login.css">
-<script type="module" src="./launch.js"></script>
+<script type="module" src="./launch.js?install=2"></script>
 </head>
 <body>
 <main id="login"><section class="paper">
@@ -24,22 +24,24 @@
  <p id="problem" role="status" aria-live="polite">다이어리를 준비하고 있어요…</p>
  <div id="progress" hidden aria-hidden="true"></div>
  <form id="entry" hidden autocomplete="off" novalidate>
-  <label for="direct">휴대폰 연결번호 또는 전용 링크</label>
+  <button type="button" id="clip-open" hidden>복사한 링크로 바로 열기</button>
+  <label for="direct">전용 링크 또는 12자리 연결번호</label>
   <div class="entry-field">
-   <input id="direct" type="password" name="direct" autocomplete="off" placeholder="12자리 번호 또는 링크" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="problem">
+   <input id="direct" type="password" name="direct" autocomplete="off" placeholder="길게 눌러 붙여넣기" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="problem">
    <button type="button" id="reveal" aria-pressed="false">보기</button>
   </div>
   <button class="primary">다이어리 열기 ♥</button>
   <p style="font-size:14px;margin:20px 0 0">내 기기에서 1년(365일) 동안 연결돼요.</p>
-  <details class="link-help"><summary>연결번호는 어디서 받나요?</summary><p>PC에서 ‘나만의 접속링크’ 파일을 열고 내 이름 아래 ‘휴대폰 연결번호 받기’를 누르세요. 화면에 나온 영문과 숫자 12자리를 여기에 입력하세요.</p><p>전용 링크를 받았다면 처음 받은 링크를 그대로 붙여 넣어도 돼요. 다이어리를 연 뒤에는 주소창에서 코드가 지워져요.</p><p>시크릿 창을 닫거나 사이트 데이터를 지우면 다시 연결해야 해요.</p></details>
+  <details class="link-help"><summary>홈 화면에서 처음 여시나요?</summary><p>대화에서 내 전용 링크를 길게 눌러 ‘링크 복사’를 선택하세요. 이 앱으로 돌아와 ‘복사한 링크로 바로 열기’를 누르거나 입력칸에 붙여 넣으세요.</p><p>다이어리를 열면 주소창에서 연결 정보가 사라져요. 처음 받은 전용 링크를 사용하세요.</p><p>일회용 연결번호가 있다면 10분 안에 입력하세요. 앱을 삭제하거나 사이트 데이터를 지우면 다시 연결해야 해요.</p></details>
  </form>
  <section id="pair-panel" aria-label="휴대폰에 연결하기" hidden>
   <div id="pair-value">
    <strong id="pair-number" aria-label="휴대폰 연결번호"></strong>
    <span id="pair-time"></span>
   </div>
-  <p id="pair-hint">휴대폰의 다이어리 열기 화면에 위 12자리를 입력하세요. 영문 대소문자는 구분하지 않아요.</p>
-  <button type="button" class="primary" id="copy-pair">휴대폰용 링크 복사</button>
+  <p id="pair-hint">홈 화면 앱에 위 12자리를 붙여 넣으세요. 한 번만 연결하면 돼요.</p>
+  <button type="button" class="primary" id="copy-number">앱에 붙여 넣을 번호 복사</button>
+  <button type="button" id="copy-pair">휴대폰용 링크 복사</button>
   <p id="pair-notice" role="status"></p>
   <button type="button" id="pair-hide">번호 숨기기</button>
  </section>
