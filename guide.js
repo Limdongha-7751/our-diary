@@ -33,16 +33,16 @@ export function guide(step, role, {sheet,icon,quiet,name}) {
     draw(banner()+`<p>날짜를 눌러 하루를 기록해 보세요. 둘 다 같은 기록을 쓰고 수정할 수 있어요.</p>
       <div class="tour-card"><b>${icon('calendar')} 2027년 1월</b>
         <div class="tour-grid">${['금','토','일'].map((d,k)=>practice('date/'+(k+1),`<small>${d}요일</small><strong>${k+1}일</strong>${icon('pen',17)}`)).join('')}</div>
-      </div><p class="tour-caption">같은 날짜는 하나의 기록을 함께 써요. 누가 무엇을 고쳤는지 변경 이력에서 확인할 수 있어요.</p>`)
+      </div><p class="tour-caption">수정한 내용은 변경 이력에 남아요.</p>`)
   }
   function editor() {
     const fields=
       option('읽씹',['0회','1회','3회'])+option('늦잠',['약속 없음','제시간','1분','30분','60분'])+
       option('거짓말',['0건','1건','2건'])+option('말 바꾸기',['0건','1건','2건'])
-    draw(`<div class="tour-card"><b>${icon('pen')} 1월 ${date}일 · 함께 쓰는 기록</b>
+    draw(`<div class="tour-card tour-editor"><b>${icon('pen')} 1월 ${date}일 · 함께 쓰는 기록</b>
       ${fields}${option('한마디',['늘 고마워 ♥','같이 꽃을 피우자!','오늘도 수고했어.'])}
       <div class="tour-pair">${practice('draft','임시 저장')}${practice('finish','마감 체험 ♥','tour-rose')}</div></div>
-      <p class="tour-caption">예시를 골라 보세요. 실제 기록에서는 모든 항목을 직접 확인하고 마감해요.</p>`)
+      <p class="tour-caption">실제로는 모든 항목을 직접 확인하고 마감해요.</p>`)
   }
   function finish(draft) {
     const values=[...root.querySelectorAll('select')].map(el=>el.value)
@@ -59,7 +59,7 @@ export function guide(step, role, {sheet,icon,quiet,name}) {
   function beds() {
     const example=dates.slice(0,score)
     const map=garden(example,{newDay:example.at(-1),reduced:quiet}).replaceAll('data-month=','data-try-month=')
-    draw(`<p>약속을 모두 지킨 날을 마감하면 하루에 1점, 꽃 한 송이가 생겨요. 꽃 수를 바꿔 보세요.</p>
+    draw(`<p>약속을 모두 지키고 마감한 하루에 1점, 꽃 한 송이예요. 꽃 수를 바꿔 보세요.</p>
       <div class="tour-art">${map}</div>
       <label class="tour-limit">성공한 날<select aria-label="정원에 피울 꽃 수">${[1,7,30,50,100,200,300,364].map(n=>`<option value="${n}" ${score===n?'selected':''}>${n}일 · ${n}송이</option>`).join('')}</select></label>
       <div class="tour-bed">${note('월별 화단을 눌러 보세요. 365송이를 피우면 특별한 엔딩이 열려요.')}</div>`)
@@ -81,7 +81,7 @@ export function guide(step, role, {sheet,icon,quiet,name}) {
     draw(`<p>달력 위 스티커를 누르면 소환권과 정산 내역이 열려요.</p>
       <div class="tour-pair">${radio('ticket',icon('ticket')+' 소환권',tab==='ticket')}${radio('fine',icon('chick')+' 정산',tab==='fine')}</div>
       ${tab==='ticket'?`<div class="tour-card tour-ticket">
-        <b>__D__ 당장 소환권</b><p>거짓말 또는 말 바꾸기 한 사건에 한 장씩 생겨요.</p>
+        <b>__D__ 당장 소환권</b><p>거짓말이나 말 바꾸기 한 건에 한 장씩 생겨요.</p>
         ${note(state+' · '+['__S__가 요청할 수 있어요.','__D__가 가능한 시간을 알려줘요.','만날 시간을 함께 정해요.','사용한 티켓은 다시 쓸 수 없어요.'][ticket])}
         ${practice('send',actions[ticket],'tour-wide')}${ticket===1||ticket===2?practice('reset','요청 취소 체험','tour-wide'):''}</div>`:
         `<div class="tour-card"><b>읽씹 3회 · 30,000원</b>
@@ -130,6 +130,8 @@ export function guide(step, role, {sheet,icon,quiet,name}) {
       case 'settle':paid=Math.min(3,paid+1);wallet();break
       case 'undo':paid=Math.max(0,paid-1);wallet();break
     }
+    const panel=root.closest('dialog')
+    if(panel&&['date','finish','draft','again','play'].includes(op))panel.scrollTop=0
     const target=root.querySelector('[data-try="'+op+'"]:not(:disabled)')||root.querySelector('select,button:not(:disabled)')
     target?.focus({preventScroll:true})
   }
