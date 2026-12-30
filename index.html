@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://our-365-promise.ldh7751.chatgpt.site; frame-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; img-src 'self' data: blob:">
+<meta name="theme-color" content="#fff8f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="365일 약속">
+<title>우리의 365일 약속</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon192.png">
+<link rel="apple-touch-icon" href="./icon180.png">
+<link rel="preload" href="./fonts/Jua-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./login.css">
+<script type="module" src="./launch.js"></script>
+</head>
+<body>
+<main id="login"><section class="paper">
+ <img width="112" height="112" src="./icon192.png" alt="" style="border-radius:28px;box-shadow:0 3px #ecc9b9;margin:14px auto">
+ <div class="edition">✦ &nbsp; 2 0 2 7 &nbsp; ✦</div><h1>우리의 365일 약속</h1>
+ <p id="problem" role="status">다이어리를 열고 있어요…</p>
+ <form id="entry" hidden autocomplete="off">
+  <label>전용 링크<input type="password" name="direct" required autocomplete="off" placeholder="내 링크를 여기에 붙여 넣어요" autocapitalize="off" spellcheck="false"></label>
+  <button class="primary">다이어리 열기 ♥</button>
+  <p style="font-size:14px;margin:23px 0 0">개인 기기에서만 열어 주세요.<br>연결은 30일 동안 유지돼요.</p>
+ </form>
+ <button id="retry" hidden>다시 연결하기</button>
+</section></main>
+</body>
+</html>

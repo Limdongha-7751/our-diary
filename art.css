@@ -1,0 +1,124 @@
+
+.art-svg {display: block; width: 100%; height: auto; overflow: hidden; user-select: none; -webkit-user-select: none; pointer-events: none;}
+.art-svg .art-head,.art-svg .art-blink,.art-svg .art-beat {transform-box:fill-box;transform-origin: center;}
+.art-svg .art-head {transform-origin:50% 80%; animation:ap-breathe 3s ease-in-out infinite;}
+.art-svg .art-hamster .art-head {animation-delay:-.83s;}
+.art-svg .art-blink {animation:ap-blink 5s linear infinite;}
+.art-svg .art-hamster .art-blink {animation-delay:-1.5s;}
+.art-svg .art-beat {animation:ap-beat 2.4s ease infinite;}
+@keyframes ap-breathe {0%,100%{transform:translateY(0)}50%{transform:translateY(1.6px) rotate(-1deg)}}
+@keyframes ap-blink {0%,30%,34%,100%{transform:scaleY(1)}32%{transform:scaleY(.08)}}
+@keyframes ap-beat {0%,100%{transform:translateY(0)}50%{transform:translateY(-2px) scale(1.09)}}
+
+
+.art-garden .art-bed {cursor:pointer;pointer-events:all;outline:none;touch-action:manipulation;}
+.art-bed:focus-visible rect:last-child {stroke:#b63860;stroke-width:6px;}
+.art-bed:active {transform:translateY(3px);}
+.art-sprout {transform-box:fill-box;transform-origin:50% 100%;animation:ap-sprout 1.2s cubic-bezier(.22,.75,.21,1.1) both;}
+@keyframes ap-sprout {0%{transform:scale(0)}70%{transform:scale(1.26) rotate(-13deg)}100%{transform:none}}
+
+
+/* The two-second approach hands off to an independently posed embrace. */
+.art-wash {animation:ap-wash 2.65s ease-out both;}
+.art-runner, .art-footprint {animation:ap-enter 2s linear both;}
+.art-approach {animation:ap-exit .01s 1.989s steps(1) forwards;}
+.art-arrival {animation:ap-reveal .01s 1.989s steps(1) both;}
+.art-hug .art-run, .art-waiting {animation:ap-exit .01s 1.489s steps(1) forwards;}
+.art-leap,.art-ready {animation:ap-reveal .01s 1.489s steps(1) both;}
+.art-strides {animation:ap-bounce .23s ease .47s 4;}
+.art-run .art-step-l,.art-run .art-step-r {animation:ap-step .46s ease .47s 3;}
+.art-run .art-step-r {animation-delay:.24s;}
+.art-run .art-cheek,.art-run .art-ear {animation:ap-jostle .23s ease .47s 4;}
+.art-run .art-blink {animation:ap-surprise .8s both .64s;}
+.art-run .art-right,.art-run .art-left {animation:ap-swing .47s ease-in-out .43s 2;}
+.art-run .art-left {animation-delay:.2s;animation-direction:reverse;}
+.art-waiting .art-left,.art-waiting .art-right {animation:ap-clap .54s ease-in-out infinite;}
+.art-jump .art-rise {animation:ap-hop .25s ease-out 1.5s 2;}
+.art-hug:not(.art-jump) .art-rise {animation:ap-hop .5s ease-out 1.5s;}
+.art-sway {animation:ap-sway 1.36s ease-in-out 2s 2;}
+.art-sway .art-bear .art-left {animation:ap-squeeze 1.36s ease-in-out 2s 2;}
+.art-turn {animation:ap-pivot 1.4s ease-in-out 2.14s both;}
+.art-turn .art-front {animation:ap-front 1.4s steps(1) 2.14s both;}
+.art-turn1 {animation:ap-turn-a 1.4s steps(1) 2.14s both;}
+.art-turn2 {animation:ap-turn-b 1.4s steps(1) 2.14s both;}
+.art-turn3 {animation:ap-turn-c 1.4s steps(1) 2.14s both;}
+.art-dust1 {animation:ap-dust .57s ease-out .69s both;}
+.art-dust2 {animation:ap-dust .57s ease-out .92s both;}
+.art-dust3 {animation:ap-dust .57s ease-out 1.15s both;}
+.art-hand-off {animation:ap-bunch .58s ease-out 1.49s both;}
+.art-spark {animation:ap-pop 1.49s ease-out 1.99s both;}
+.art-again .art-spark {animation-delay:2.89s;}
+.art-hug .art-thanks,.art-hug .art-reply {animation:ap-note .41s ease-out 3.42s both;}
+.art-hug .art-reply {animation-delay:3.63s;}
+@keyframes ap-wash {0%{transform:scale(.45);opacity:.25}22%{transform:scale(1);opacity:.8}100%{opacity:0}}
+@keyframes ap-enter {0%,24%{transform:translateX(-362px)}75%{transform:translateX(-122px)}100%{transform:translateX(-66px)}}
+@keyframes ap-exit {100%{opacity:0}}
+@keyframes ap-reveal {0%{opacity:0}100%{opacity:1}}
+@keyframes ap-bounce {0%,100%{transform:rotate(6deg)}45%{transform:translateY(-10px) rotate(7deg)}}
+@keyframes ap-step {0%,100%{transform:translateX(-15px)}50%{transform:translate(18px,-12px) rotate(-6deg)}}
+@keyframes ap-jostle {50%{transform:translateY(-3.5px) rotate(4deg)}}
+@keyframes ap-surprise {20%,72%{transform:scale(1.22)}}
+@keyframes ap-swing {50%{transform:rotate(33deg)}}
+@keyframes ap-clap {50%{transform:scaleY(.84)}}
+@keyframes ap-hop {0%,100%{transform:translateY(0)}45%{transform:translateY(-42px) rotate(4deg)}}
+@keyframes ap-sway {0%,100%{transform:rotate(0)}27%{transform:rotate(4deg)}76%{transform:rotate(-4deg)}}
+@keyframes ap-squeeze {0%,100%{transform:none}50%{transform:rotate(6deg)}}
+@keyframes ap-pivot {0%,100%{transform:none}25%{transform:translate(-19px,-9px) rotate(-7deg)}50%{transform:translateY(-2px)}75%{transform:translate(19px,-9px) rotate(7deg)}}
+@keyframes ap-front {0%,83%,100%{opacity:1}19%{opacity:0}}
+@keyframes ap-turn-a {0%,35%,100%{opacity:0}19%{opacity:1}}
+@keyframes ap-turn-b {0%,66%,100%{opacity:0}35%{opacity:1}}
+@keyframes ap-turn-c {0%,83%,100%{opacity:0}66%{opacity:1}}
+@keyframes ap-dust {0%{opacity:0;transform:scale(.5)}27%{opacity:.96}100%{opacity:0;transform:translate(-32px,-24px) scale(1.03)}}
+@keyframes ap-bunch {0%{transform:translate(-54px,-78px);opacity:0}2%{opacity:1}66%{transform:translate(5px,-56px);opacity:1}100%{transform:translate(23px,-43px);opacity:0}}
+@keyframes ap-pop {0%{transform:scale(.16);opacity:0}29%{opacity:1}84%{opacity:.98}100%{transform:scale(1);opacity:0}}
+@keyframes ap-note {0%{opacity:0;transform:translateY(23px) scale(.77)}72%{transform:translateY(-1px) scale(1.05)}100%{opacity:1;transform:none}}
+
+/* Planting and watering the first flower. */
+.art-first .art-sow {animation:ap-sow 1.4s ease both;}
+.art-first .art-water {animation:ap-water 2.2s ease both;}
+.art-first .art-seed {animation:ap-seed .68s .63s ease-in both;}
+.art-drop0,.art-drop1,.art-drop2 {animation:ap-fall .53s .97s ease-in 2 both;}
+.art-drop1 {animation-delay:1.09s;}
+.art-drop2 {animation-delay:1.22s;}
+.art-first .art-grow {transform-origin:321px 413px;animation:ap-sprout 1.24s 1.8s both;}
+.art-first .art-spark {animation-delay:2.14s;}
+@keyframes ap-sow {47%{transform:rotate(10deg)}}
+@keyframes ap-water {0%,32%,100%{transform:rotate(30deg)}53%,84%{transform:rotate(-9deg)}}
+@keyframes ap-seed {0%{opacity:0;transform:translate(-30px,-30px)}11%,83%{opacity:1}100%{opacity:0;transform:translate(40px,54px)}}
+@keyframes ap-fall {0%{transform:translate(12px,-23px);opacity:0}18%,68%{opacity:1}100%{transform:translate(-18px,71px);opacity:0}}
+
+
+/* Twelve seconds in the complete garden. */
+.art-finale .art-sprout {animation-duration:1.65s;}
+.art-finale .art-camera {animation:ap-camera 3s cubic-bezier(.41,.04,.4,1) both;}
+.art-finale .art-push {transform-origin:578px 13px;animation:ap-push 5s 2.99s ease both;}
+.art-finale .art-hanging {animation:ap-leave .37s 5.75s both;}
+.art-finale .art-place {animation:ap-place 2.6s ease 3.07s both;}
+.art-finale .art-lift {animation:ap-lift 1.23s 3.6s ease both;}
+.art-finale .art-ornament,.art-finale .art-lit {animation:ap-dawn .68s ease 4.78s both;}
+.art-finale .art-lit {animation-delay:4.99s;}
+.art-finale .art-journey {animation:ap-dawn .27s 6.11s both;}
+.art-finale .art-greet {animation:ap-exit .01s 7.34s steps(1) forwards;}
+.art-finale .art-dash {animation:ap-dash 1.23s 6.12s linear both;}
+.art-finale .art-strides {animation-delay:6.12s;animation-iteration-count:5;}
+.art-finale .art-run .art-step-l,.art-finale .art-run .art-ear,.art-finale .art-run .art-cheek,.art-finale .art-run .art-right {animation-delay:6.09s;}
+.art-finale .art-run .art-step-r,.art-finale .art-run .art-left {animation-delay:5.86s;}
+.art-finale .art-together {animation:ap-reveal .01s 7.34s steps(1) both,ap-leave .35s 8.75s forwards;}
+.art-finale .art-sway {animation-delay:7.34s;}
+.art-finale .art-star {animation:ap-note .51s 7.73s both;}
+.art-finale .art-spark {animation-delay:7.42s;}
+.art-finale .art-rest {animation:ap-dawn .45s 9s both;}
+@keyframes ap-camera {0%,28%{transform:scale(4)}100%{transform:scale(1)}}
+@keyframes ap-push {0%{transform:none}37%,100%{transform:scale(1.6)}}
+@keyframes ap-place {0%,100%{transform:none}42%,62%{transform:translateY(-22px)}}
+@keyframes ap-lift {0%,30%{transform:none;opacity:1}95%{transform:translateY(-94px);opacity:1}100%{transform:translateY(-94px);opacity:0}}
+@keyframes ap-dawn {0%{opacity:0}100%{opacity:1}}
+@keyframes ap-leave {0%{opacity:1}100%{opacity:0}}
+@keyframes ap-dash {0%{transform:translateX(-358px)}100%{transform:translateX(-112px)}}
+.art-svg.art-still *, .art-reduced .art-svg * {animation:none!important;}
+.art-reduced :is(.art-approach,.art-wash,.art-turn1,.art-turn2,.art-turn3,.art-spark,.art-hanging,.art-greet,.art-together,.art-seed,.art-drop0,.art-drop1,.art-drop2) {opacity:0;}
+@media (prefers-reduced-motion:reduce) {
+  .art-svg * {animation:none!important;}
+  .art-svg :is(.art-approach,.art-wash,.art-turn1,.art-turn2,.art-turn3,.art-spark,.art-hanging,.art-greet,.art-together,.art-seed,.art-drop0,.art-drop1,.art-drop2){opacity:0;}
+}
+
